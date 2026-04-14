@@ -1,0 +1,175 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Slush Maker - Create Your Drink!</title>
+    <link rel="stylesheet" href="{% static 'game/css/customizer.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="game-container">
+        <div class="editor-panel">
+            <h1>🥤 Drink Creator</h1>
+            
+            <div class="control-group">
+                <h3><i class="fas fa-glass-whiskey"></i> Drink Type</h3>
+                <div class="button-group">
+                    <button class="drink-type-btn active" data-type="slush">Slush</button>
+                    <button class="drink-type-btn" data-type="smoothie">Smoothie</button>
+                    <button class="drink-type-btn" data-type="tea">Tea</button>
+                    <button class="drink-type-btn" data-type="coffee">Coffee</button>
+                </div>
+            </div>
+            
+            <div class="control-group">
+                <h3><i class="fas fa-palette"></i> Main Flavor</h3>
+                <div class="color-picker" id="base-flavor">
+                    <div class="color-option active" data-flavor="strawberry" data-color="#FF3366" style="background-color: #FF3366;">🍓</div>
+                    <div class="color-option" data-flavor="lemon" data-color="#FFDD00" style="background-color: #FFDD00;">🍋</div>
+                    <div class="color-option" data-flavor="mango" data-color="#FF9900" style="background-color: #FF9900;">🥭</div>
+                    <div class="color-option" data-flavor="grape" data-color="#9900FF" style="background-color: #9900FF;">🍇</div>
+                    <div class="color-option" data-flavor="melon" data-color="#00CC66" style="background-color: #00CC66;">🍈</div>
+                </div>
+            </div>
+            
+            <div class="control-group">
+                <h3><i class="fas fa-palette"></i> Secondary Flavor (Optional)</h3>
+                <div class="color-picker" id="secondary-flavor">
+                    <div class="color-option" data-flavor="none" data-color="transparent">None</div>
+                    <div class="color-option" data-flavor="vanilla" data-color="#FFEECC" style="background-color: #FFEECC;">🌼</div>
+                    <div class="color-option" data-flavor="chocolate" data-color="#8B4513" style="background-color: #8B4513;">🍫</div>
+                    <div class="color-option" data-flavor="coconut" data-color="#FFF8DC" style="background-color: #FFF8DC;">🥥</div>
+                </div>
+            </div>
+            
+            <div class="control-group">
+                <h3><i class="fas fa-tint"></i> Sweetness</h3>
+                <div class="slider-container">
+                    <input type="range" id="sweetness-slider" min="1" max="10" value="5">
+                    <div class="slider-labels">
+                        <span>Less Sugar</span>
+                        <span>More Sugar</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="control-group">
+                <h3><i class="fas fa-snowflake"></i> Ice</h3>
+                <div class="slider-container">
+                    <input type="range" id="ice-slider" min="1" max="10" value="5">
+                    <div class="slider-labels">
+                        <span>Less Ice</span>
+                        <span>More Ice</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="control-group">
+                <h3><i class="fas fa-mug-hot"></i> Cup</h3>
+                <div class="color-picker" id="cup-color">
+                    <div class="color-option active" data-color="#FF0000" style="background-color: #FF0000;"></div>
+                    <div class="color-option" data-color="#00AA00" style="background-color: #00AA00;"></div>
+                    <div class="color-option" data-color="#0000FF" style="background-color: #0000FF;"></div>
+                    <div class="color-option" data-color="#FFFF00" style="background-color: #FFFF00;"></div>
+                    <div class="color-option" data-color="#FFA500" style="background-color: #FFA500;"></div>
+                    <div class="color-option" data-color="#FFFFFF" style="background-color: #FFFFFF; border: 1px solid #ccc;"></div>
+                </div>
+            </div>
+            
+            <div class="control-group">
+                <h3><i class="fas fa-stroopwafel"></i> Topping</h3>
+                <div class="topping-picker">
+                    <div class="topping-option" data-topping="none">No Topping</div>
+                    <div class="topping-option" data-topping="whipped_cream">🍦 Whipped Cream</div>
+                    <div class="topping-option" data-topping="chocolate_chips">🍫 Chocolate Chips</div>
+                    <div class="topping-option" data-topping="sprinkles">🌈 Sprinkles</div>
+                    
+                </div>
+            </div>
+            
+            <div class="control-group">
+                <h3><i class="fas fa-font"></i> Drink Name</h3>
+                <input type="text" id="drink-name" placeholder="Enter a creative name..." maxlength="100">
+            </div>
+            
+            <div class="actions">
+                <button id="save-drink" class="btn-save">
+                    <i class="fas fa-save"></i> Save Drink
+                </button>
+
+                <button id="reset-drink" class="btn-reset">
+                    <i class="fas fa-redo"></i> Reset
+                </button>
+            </div>
+            
+            <div id="share-link" class="share-link" style="display: none;">
+                <p>Share link:</p>
+                <input type="text" id="share-url" readonly>
+                <button id="copy-link" class="btn-copy">
+                    <i class="fas fa-copy"></i> Copy
+                </button>
+            </div>
+        </div>
+        
+        <div class="preview-panel">
+            <div class="drink-container">
+                <h2>Your Drink:</h2>
+                <div class="drink-preview" id="drink-preview">
+                    <div class="cup" id="cup">
+                        <div class="liquid" id="liquid">
+                            <div class="liquid-layer base-layer" id="base-layer"></div>
+                            <div class="liquid-layer secondary-layer" id="secondary-layer"></div>
+                            <div class="ice-particles" id="ice-particles"></div>
+                        </div>
+                        <div class="topping-layer" id="topping-layer"></div>
+                    </div>
+                    
+                    <div class="straw" id="straw">
+                        <div class="straw-bend"></div>
+                    </div>
+                    
+                    <div class="bubbles"></div>
+                    <div class="sparkle"></div>
+                </div>
+                
+                <div class="drink-info">
+                    <h3 id="current-drink-name">Drink Name</h3>
+                    <div class="drink-stats">
+                        <div class="stat">
+                            <span class="stat-label">Sweetness:</span>
+                            <div class="stat-bar">
+                                <div class="stat-fill" id="sweetness-bar"></div>
+                            </div>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">Ice:</span>
+                            <div class="stat-bar">
+                                <div class="stat-fill" id="ice-bar"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flavor-tags" id="flavor-tags">
+                        <span class="flavor-tag strawberry">🍓 Strawberry</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="instructions">
+                <h3><i class="fas fa-info-circle"></i> How to Play:</h3>
+                <ol>
+                    <li>Choose a drink type</li>
+                    <li>Select flavors and colors</li>
+                    <li>Adjust sweetness and ice levels</li>
+                    <li>Choose a cup and topping</li>
+                    <li>Come up with a name</li>
+                    <li>Save and share!</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+    
+    <script src="{% static 'game/js/customizer.js' %}"></script>
+</body>
+</html>

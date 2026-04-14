@@ -1,0 +1,548 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Arial Rounded MT Bold', 'Arial', sans-serif;
+    background: linear-gradient(135deg, #ffafbd, #ffc3a0);
+    min-height: 100vh;
+    padding: 20px;
+    color: #333;
+}
+
+.game-container {
+    display: flex;
+    max-width: 1400px;
+    margin: 0 auto;
+    gap: 30px;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 25px;
+    padding: 30px;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+    min-height: 85vh;
+}
+
+.editor-panel {
+    flex: 1;
+    min-width: 350px;
+    padding-right: 30px;
+    border-right: 3px dashed #ff6b6b;
+}
+
+.preview-panel {
+    flex: 1;
+    min-width: 450px;
+}
+
+h1 {
+    color: #ff6b6b;
+    margin-bottom: 30px;
+    font-size: 2.2em;
+    text-align: center;
+}
+
+h2 {
+    color: #4a4a4a;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+h3 {
+    color: #555;
+    margin-bottom: 12px;
+    font-size: 1.1em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+h3 i {
+    color: #ff6b6b;
+}
+
+.control-group {
+    margin-bottom: 25px;
+    padding: 20px;
+    background: linear-gradient(145deg, #ffffff, #f0f0f0);
+    border-radius: 18px;
+    box-shadow: 5px 5px 15px rgba(0, 0, 0, 0.05);
+    transition: transform 0.3s ease;
+}
+
+.control-group:hover {
+    transform: translateY(-5px);
+}
+
+.button-group {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.drink-type-btn {
+    flex: 1;
+    min-width: 120px;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 15px;
+    background: linear-gradient(145deg, #e0e0e0, #f0f0f0);
+    color: #666;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 16px;
+}
+
+.drink-type-btn.active {
+    background: linear-gradient(145deg, #ff6b6b, #ff8e8e);
+    color: white;
+    box-shadow: 0 5px 15px rgba(255, 107, 107, 0.3);
+}
+
+.drink-type-btn:hover:not(.active) {
+    background: linear-gradient(145deg, #d0d0d0, #e0e0e0);
+    transform: translateY(-2px);
+}
+
+.color-picker {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.color-option {
+    width: 60px;
+    height: 60px;
+    border-radius: 15px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    border: 3px solid transparent;
+}
+
+.color-option:hover {
+    transform: scale(1.1);
+}
+
+.color-option.active {
+    border: 3px solid #333;
+    transform: scale(1.1);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+}
+
+.slider-container {
+    padding: 10px 0;
+}
+
+input[type="range"] {
+    width: 100%;
+    height: 25px;
+    -webkit-appearance: none;
+    appearance: none;
+    background: linear-gradient(to right, #ff6b6b, #4ecdc4);
+    outline: none;
+    border-radius: 12px;
+    margin: 15px 0;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    background: white;
+    cursor: pointer;
+    border: 3px solid #ff6b6b;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.slider-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    font-size: 14px;
+    color: #666;
+}
+
+.topping-picker {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.topping-option {
+    padding: 12px 20px;
+    background: linear-gradient(145deg, #f8f8f8, #e8e8e8);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 16px;
+}
+
+.topping-option:hover {
+    background: linear-gradient(145deg, #e8e8e8, #d8d8d8);
+    transform: translateX(5px);
+}
+
+.topping-option.active {
+    background: linear-gradient(145deg, #4ecdc4, #44b7b7);
+    color: white;
+    font-weight: bold;
+}
+
+input[type="text"] {
+    width: 100%;
+    padding: 15px;
+    border: 2px solid #ddd;
+    border-radius: 12px;
+    font-size: 16px;
+    transition: border-color 0.3s ease;
+}
+
+input[type="text"]:focus {
+    outline: none;
+    border-color: #ff6b6b;
+}
+
+.actions {
+    display: flex;
+    gap: 15px;
+    margin-top: 30px;
+    flex-wrap: wrap;
+}
+
+.actions button {
+    flex: 1;
+    min-width: 200px;
+    padding: 18px 25px;
+    border: none;
+    border-radius: 15px;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+}
+
+.btn-save {
+    background: linear-gradient(145deg, #ff6b6b, #ff5252);
+    color: white;
+}
+
+.btn-share {
+    background: linear-gradient(145deg, #4ecdc4, #44b7b7);
+    color: white;
+}
+
+.btn-reset {
+    background: linear-gradient(145deg, #ffd166, #ffc145);
+    color: white;
+}
+
+.btn-copy {
+    background: linear-gradient(145deg, #06d6a0, #05c593);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.actions button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+}
+
+.share-link {
+    margin-top: 20px;
+    padding: 20px;
+    background: linear-gradient(145deg, #e3f2fd, #bbdefb);
+    border-radius: 15px;
+    display: none;
+}
+
+#share-url {
+    width: 100%;
+    padding: 12px;
+    margin: 10px 0;
+    border: 2px solid #2196f3;
+    border-radius: 10px;
+    background: white;
+    font-size: 14px;
+}
+
+/* Стили для превью напитка */
+.drink-container {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.drink-preview {
+    position: relative;
+    width: 300px;
+    height: 500px;
+    margin: 0 auto 30px;
+    perspective: 1000px;
+}
+
+.cup {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 200px;
+    height: 350px;
+    background: linear-gradient(145deg, #ff0000, #cc0000);
+    border-radius: 20px 20px 80px 80px;
+    box-shadow: 
+        inset 0 -20px 30px rgba(0, 0, 0, 0.3),
+        0 10px 25px rgba(0, 0, 0, 0.3);
+    z-index: 1;
+}
+
+.liquid {
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    right: 10px;
+    top: 40px;
+    background: linear-gradient(to bottom, #ff3366, #ff6699);
+    border-radius: 15px 15px 70px 70px;
+    overflow: hidden;
+}
+
+.liquid-layer {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+}
+
+.base-layer {
+    background: linear-gradient(to bottom, 
+        rgba(255, 51, 102, 0.9) 0%,
+        rgba(255, 102, 153, 0.8) 50%,
+        rgba(255, 153, 204, 0.7) 100%);
+}
+
+.secondary-layer {
+    background: linear-gradient(to bottom, 
+        rgba(255, 238, 204, 0.3) 0%,
+        rgba(255, 238, 204, 0.2) 50%,
+        transparent 100%);
+    opacity: 0;
+}
+
+.ice-particles {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: 
+        radial-gradient(circle at 30% 40%, rgba(255, 255, 255, 0.8) 2px, transparent 3px),
+        radial-gradient(circle at 60% 70%, rgba(255, 255, 255, 0.7) 3px, transparent 4px),
+        radial-gradient(circle at 40% 80%, rgba(255, 255, 255, 0.6) 2px, transparent 3px);
+    background-size: 50px 50px;
+    opacity: 0.5;
+}
+
+.topping-layer {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 180px;
+    height: 40px;
+    background: white;
+    border-radius: 100px / 50px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    z-index: 2;
+    opacity: 0;
+}
+
+.straw {
+    position: absolute;
+    top: 20px;
+    left: 70%;
+    width: 15px;
+    height: 300px;
+    background: linear-gradient(to bottom, #00ccff, #0099cc);
+    border-radius: 7px 7px 0 0;
+    transform: rotate(-15deg);
+    z-index: 3;
+    box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.2);
+}
+
+.straw-bend {
+    position: absolute;
+    top: 250px;
+    left: -5px;
+    width: 25px;
+    height: 50px;
+    background: inherit;
+    border-radius: 0 0 25px 25px;
+    transform: rotate(90deg);
+}
+
+.bubbles, .sparkle {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.bubbles::before, .bubbles::after {
+    content: '';
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background: rgba(255, 255, 255, 0.7);
+    border-radius: 50%;
+    animation: bubble-float 3s infinite ease-in-out;
+}
+
+.bubbles::before {
+    top: 20%;
+    left: 30%;
+    animation-delay: 0.5s;
+}
+
+.bubbles::after {
+    top: 40%;
+    right: 40%;
+    animation-delay: 1s;
+}
+
+.sparkle::before {
+    content: '✨';
+    position: absolute;
+    font-size: 24px;
+    animation: sparkle 2s infinite alternate;
+    top: 10%;
+    left: 20%;
+}
+
+@keyframes bubble-float {
+    0%, 100% { transform: translateY(0); opacity: 0.5; }
+    50% { transform: translateY(-20px); opacity: 1; }
+}
+
+@keyframes sparkle {
+    0% { opacity: 0.3; transform: scale(0.8); }
+    100% { opacity: 1; transform: scale(1.2); }
+}
+
+.drink-info {
+    margin-top: 30px;
+    padding: 25px;
+    background: linear-gradient(145deg, #ffffff, #f0f0f0);
+    border-radius: 20px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+}
+
+.drink-stats {
+    margin: 20px 0;
+}
+
+.stat {
+    margin-bottom: 15px;
+}
+
+.stat-label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: bold;
+    color: #555;
+}
+
+.stat-bar {
+    width: 100%;
+    height: 20px;
+    background: #e0e0e0;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.stat-fill {
+    height: 100%;
+    background: linear-gradient(to right, #ff6b6b, #4ecdc4);
+    width: 50%;
+    border-radius: 10px;
+    transition: width 0.5s ease;
+}
+
+.flavor-tags {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.flavor-tag {
+    padding: 8px 16px;
+    background: linear-gradient(145deg, #ff6b6b, #ff5252);
+    color: white;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.instructions {
+    padding: 25px;
+    background: linear-gradient(145deg, #e3f2fd, #bbdefb);
+    border-radius: 20px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+}
+
+.instructions ol {
+    padding-left: 20px;
+    margin-top: 15px;
+}
+
+.instructions li {
+    margin-bottom: 12px;
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+/* Адаптивность */
+@media (max-width: 1024px) {
+    .game-container {
+        flex-direction: column;
+    }
+    
+    .editor-panel {
+        border-right: none;
+        border-bottom: 3px dashed #ff6b6b;
+        padding-right: 0;
+        padding-bottom: 30px;
+    }
+    
+    .preview-panel {
+        min-width: 100%;
+    }
+    
+    .drink-preview {
+        width: 250px;
+        height: 400px;
+    }
+    
+    .cup {
+        width: 160px;
+        height: 280px;
+    }
+    
+    .actions button {
+        min-width: 150px;
+    }
+}

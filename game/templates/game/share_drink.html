@@ -1,0 +1,942 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ drink.drink_name }} - Slush Maker</title>
+    <link rel="stylesheet" href="{% static 'game/css/customizer.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <meta property="og:title" content="{{ drink.drink_name }}">
+    <meta property="og:description" content="Посмотрите этот уникальный напиток, созданный в Slush Maker!">
+    <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'game/images/drink-share-preview.png' %}">
+    <style>
+        /* Специальные стили для страницы share */
+        :root {
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --accent-color: #f093fb;
+            --light-bg: #f8f9ff;
+            --card-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+            --gradient-primary: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            --gradient-secondary: linear-gradient(135deg, var(--accent-color), #f5576c);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--light-bg);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #333;
+            background-image: url('data:image/svg+xml,<svg width="100" height="100" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z" fill="%23667eea" fill-opacity="0.05"/></svg>');
+        }
+
+        .share-container {
+            width: 100%;
+            max-width: 1200px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: start;
+        }
+
+        @media (max-width: 768px) {
+            .share-container {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+        }
+
+        .share-hero {
+            text-align: center;
+            padding: 40px;
+            background: white;
+            border-radius: 24px;
+            box-shadow: var(--card-shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .share-hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: var(--gradient-primary);
+        }
+
+        .logo-share {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: var(--primary-color);
+        }
+
+        .share-hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.2;
+        }
+
+        .share-meta {
+            color: #666;
+            font-size: 1rem;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .share-meta i {
+            margin-right: 8px;
+            color: var(--primary-color);
+        }
+
+        /* Стили напитка как в customizer */
+        .drink-preview {
+            width: 300px;
+            height: 400px;
+            margin: 0 auto 30px;
+            position: relative;
+        }
+
+        .cup {
+            width: 200px;
+            height: 300px;
+            background: linear-gradient(145deg, {{ drink.cup_color }}, {% widthratio drink.cup_color 1 0.8 %});
+            border-radius: 100px 100px 20px 20px;
+            margin: 0 auto;
+            position: relative;
+            box-shadow: 
+                inset 0 -20px 30px rgba(0,0,0,0.1),
+                0 15px 30px rgba(0,0,0,0.15);
+            border: 8px solid rgba(255,255,255,0.3);
+            transition: transform 0.3s ease;
+        }
+
+        .liquid {
+            position: absolute;
+            bottom: 15px;
+            left: 15px;
+            right: 15px;
+            top: 15px;
+            border-radius: 85px 85px 15px 15px;
+            overflow: hidden;
+        }
+
+        .liquid::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 30px;
+            background: linear-gradient(to bottom, rgba(255,255,255,0.4), transparent);
+            border-radius: 85px 85px 0 0;
+        }
+
+        .base-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border-radius: 85px 85px 15px 15px;
+        }
+
+        .secondary-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border-radius: 85px 85px 15px 15px;
+        }
+
+        .topping-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 40px;
+            border-radius: 85px 85px 0 0;
+        }
+
+        .bubbles {
+            position: absolute;
+            bottom: 20px;
+            width: 100%;
+            height: 20px;
+        }
+
+        .bubbles::before,
+        .bubbles::after {
+            content: '';
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            background: rgba(255,255,255,0.6);
+            border-radius: 50%;
+            animation: bubble 2s ease-in-out infinite;
+        }
+
+        .bubbles::before {
+            left: 30%;
+            animation-delay: 0.3s;
+        }
+
+        .bubbles::after {
+            right: 30%;
+            animation-delay: 0.7s;
+        }
+
+        @keyframes bubble {
+            0%, 100% { transform: translateY(0); opacity: 0.6; }
+            50% { transform: translateY(-10px); opacity: 1; }
+        }
+
+        .ice-particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+        }
+
+        .ice-particles::before,
+        .ice-particles::after,
+        .ice-particles span {
+            content: '';
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            background: rgba(255,255,255,0.8);
+            border-radius: 50%;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .ice-particles::before {
+            top: 20%;
+            left: 25%;
+            animation-delay: 0s;
+        }
+
+        .ice-particles::after {
+            top: 40%;
+            right: 30%;
+            animation-delay: 0.5s;
+        }
+
+        .ice-particles span {
+            display: block;
+            top: 60%;
+            left: 40%;
+            animation-delay: 1s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(180deg); }
+        }
+
+        .straw {
+            position: absolute;
+            top: 50px;
+            right: 50px;
+            width: 15px;
+            height: 200px;
+            border-radius: 10px;
+            transform: rotate(20deg);
+            z-index: 2;
+        }
+
+        .straw::before {
+            content: '';
+            position: absolute;
+            top: -20px;
+            left: 0;
+            width: 100%;
+            height: 40px;
+            background: inherit;
+            border-radius: 10px;
+            transform: rotate(45deg);
+        }
+
+        .sparkle {
+            position: absolute;
+            top: 30px;
+            left: 30px;
+            width: 30px;
+            height: 30px;
+            background: rgba(255,255,255,0.8);
+            border-radius: 50%;
+            animation: sparkle 2s ease-in-out infinite;
+        }
+
+        @keyframes sparkle {
+            0%, 100% { opacity: 0.3; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1); }
+        }
+
+        .flavor-tags {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .flavor-tag {
+            padding: 8px 16px;
+            background: var(--gradient-primary);
+            color: white;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .flavor-tag.secondary {
+            background: var(--gradient-secondary);
+        }
+
+        .share-details {
+            background: white;
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .share-details h2 {
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .share-details h2 i {
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .detail-item {
+            background: #f8f9ff;
+            padding: 20px;
+            border-radius: 16px;
+            border-left: 4px solid var(--primary-color);
+            transition: all 0.3s ease;
+        }
+
+        .detail-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.1);
+        }
+
+        .detail-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .detail-value {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .share-actions {
+            background: white;
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: var(--card-shadow);
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .btn-main-action {
+            padding: 18px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .btn-home {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-home:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-create {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: white;
+            box-shadow: 0 8px 20px rgba(245, 87, 108, 0.3);
+        }
+
+        .btn-create:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(245, 87, 108, 0.4);
+        }
+
+        .social-share-title {
+            font-size: 1.2rem;
+            color: #666;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .social-share-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .social-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 15px;
+            border: none;
+            border-radius: 16px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: white;
+        }
+
+        .social-btn i {
+            font-size: 1.3rem;
+        }
+
+        .social-btn.facebook { background: #1877f2; }
+        .social-btn.twitter { background: #1da1f2; }
+        .social-btn.vk { background: #4c75a3; }
+        .social-btn.copy-link { 
+            background: linear-gradient(135deg, #43e97b, #38f9d7);
+            grid-column: span 2;
+        }
+
+        .social-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .share-stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 25px 0;
+            padding: 20px;
+            background: #f8f9ff;
+            border-radius: 16px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .watermark {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            font-size: 0.9rem;
+            color: rgba(102, 126, 234, 0.5);
+            font-style: italic;
+        }
+
+        .qr-code {
+            margin-top: 25px;
+            padding: 20px;
+            background: #f8f9ff;
+            border-radius: 16px;
+            text-align: center;
+        }
+
+        .qr-code canvas {
+            max-width: 150px;
+            margin: 10px auto;
+        }
+
+        .topping-indicator {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 1.5rem;
+            z-index: 3;
+        }
+    </style>
+</head>
+<body>
+    <div class="share-container">
+        <!-- Левая колонка: Превью напитка -->
+        <div class="share-hero">
+            <div class="logo-share">
+                <i class="fas fa-cocktail"></i>
+            </div>
+            
+            <h1>{{ drink.drink_name }}</h1>
+            
+            <div class="share-meta">
+                <p>
+                    <i class="far fa-calendar"></i> Создано {{ drink.created_at|date:"d.m.Y H:i" }}
+                    <span style="margin: 0 10px">•</span>
+                    <i class="far fa-eye"></i> Просмотров: <strong>{{ drink.share_count }}</strong>
+                </p>
+            </div>
+            
+            <div class="drink-preview">
+                <div class="cup" id="cup">
+                    <div class="liquid" id="liquid">
+                        <div class="base-layer" id="base-layer" style="
+                            background: linear-gradient(to bottom, 
+                                {{ drink.base_color }} 0%,
+                                {{ drink.base_color }}80 50%,
+                                {{ drink.base_color }}B0 100%);
+                        "></div>
+                        {% if drink.secondary_color %}
+                        <div class="secondary-layer" id="secondary-layer" style="
+                            opacity: 0.3;
+                            background: linear-gradient(to bottom, 
+                                {{ drink.secondary_color }} 0%,
+                                {{ drink.secondary_color }}80 50%,
+                                transparent 100%);
+                        "></div>
+                        {% endif %}
+                        <div class="ice-particles" style="opacity: {{ drink.ice_level|add:"0" }}0%;">
+                            <span></span>
+                        </div>
+                    </div>
+                    
+                    {% if drink.topping and drink.topping != "none" %}
+                    <div class="topping-layer" id="topping-layer" style="
+                        {% if drink.topping == 'whipped_cream' %}
+                        background: linear-gradient(to bottom, #fff, #f8f8f8);
+                        {% elif drink.topping == 'chocolate_chips' %}
+                        background: radial-gradient(circle at 30% 30%, #8B4513 3px, transparent 4px),
+                                    radial-gradient(circle at 70% 40%, #8B4513 4px, transparent 5px),
+                                    radial-gradient(circle at 50% 70%, #8B4513 3px, transparent 4px),
+                                    #f0e6d2;
+                        {% elif drink.topping == 'sprinkles' %}
+                        background: repeating-linear-gradient(45deg, 
+                                    #ff6b6b, #ff6b6b 10px,
+                                    #4ecdc4 10px, #4ecdc4 20px,
+                                    #ffd166 20px, #ffd166 30px);
+                        {% endif %}
+                    "></div>
+                    <div class="topping-indicator">
+                        {% if drink.topping == "whipped_cream" %}🍦{% endif %}
+                        {% if drink.topping == "chocolate_chips" %}🍫{% endif %}
+                        {% if drink.topping == "sprinkles" %}🌈{% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="straw" id="straw" style="
+                    {% if drink.type == 'slush' %}
+                    background: linear-gradient(to bottom, #00CCFF, #0099CC);
+                    {% elif drink.type == 'smoothie' %}
+                    background: linear-gradient(to bottom, #4ECDC4, #3AAFA8);
+                    {% elif drink.type == 'tea' %}
+                    background: linear-gradient(to bottom, #FFD166, #E6B850);
+                    {% elif drink.type == 'coffee' %}
+                    background: linear-gradient(to bottom, #8B4513, #6B2C00);
+                    {% else %}
+                    background: linear-gradient(to bottom, #00CCFF, #0099CC);
+                    {% endif %}
+                ">
+                    <div class="straw-bend"></div>
+                </div>
+                
+                <div class="bubbles"></div>
+                <div class="sparkle"></div>
+            </div>
+
+            <!-- Бейджи типа напитка и вкуса -->
+            <div class="flavor-tags">
+                <span class="flavor-tag">
+                    <i class="fas fa-glass-whiskey"></i> 
+                    {% if drink.type == "slush" %}🥤 Слэш{% endif %}
+                    {% if drink.type == "smoothie" %}🥛 Смузи{% endif %}
+                    {% if drink.type == "tea" %}🍵 Чай{% endif %}
+                    {% if drink.type == "coffee" %}☕ Кофе{% endif %}
+                </span>
+                <span class="flavor-tag secondary">
+                    <i class="fas fa-palette"></i> 
+                    {% if drink.base_flavor == "strawberry" %}🍓 Клубничный{% endif %}
+                    {% if drink.base_flavor == "lemon" %}🍋 Лимонный{% endif %}
+                    {% if drink.base_flavor == "mango" %}🥭 Манговый{% endif %}
+                    {% if drink.base_flavor == "grape" %}🍇 Виноградный{% endif %}
+                    {% if drink.base_flavor == "melon" %}🍈 Дынный{% endif %}
+                    {% if drink.base_flavor == "blueberry" %}🫐 Черничный{% endif %}
+                    {% if drink.base_flavor == "vanilla" %}🌼 Ванильный{% endif %}
+                    {% if drink.base_flavor == "chocolate" %}🍫 Шоколадный{% endif %}
+                    {% if drink.base_flavor == "coconut" %}🥥 Кокосовый{% endif %}
+                </span>
+                {% if drink.secondary_flavor and drink.secondary_flavor != "none" %}
+                <span class="flavor-tag" style="background: linear-gradient(135deg, #FF9900, #FF6600);">
+                    <i class="fas fa-plus"></i> 
+                    {% if drink.secondary_flavor == "vanilla" %}🌼 Ванильный{% endif %}
+                    {% if drink.secondary_flavor == "chocolate" %}🍫 Шоколадный{% endif %}
+                    {% if drink.secondary_flavor == "coconut" %}🥥 Кокосовый{% endif %}
+                </span>
+                {% endif %}
+            </div>
+
+            <div class="share-stats">
+                <div class="stat-item">
+                    <div class="stat-number">{{ drink.sweetness }}/10</div>
+                    <div class="stat-label">Сладость</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">{{ drink.ice_level }}/10</div>
+                    <div class="stat-label">Лёд</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Правая колонка: Детали и действия -->
+        <div class="share-details-column">
+            <div class="share-details">
+                <h2><i class="fas fa-list-ul"></i> Детали напитка</h2>
+                
+                <div class="details-grid">
+                    <div class="detail-item">
+                        <div class="detail-label">
+                            <i class="fas fa-glass-whiskey"></i> Тип напитка
+                        </div>
+                        <div class="detail-value">
+                            {% if drink.type == "slush" %}🥤 Слэш{% endif %}
+                            {% if drink.type == "smoothie" %}🥛 Смузи{% endif %}
+                            {% if drink.type == "tea" %}🍵 Чай{% endif %}
+                            {% if drink.type == "coffee" %}☕ Кофе{% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="detail-item">
+                        <div class="detail-label">
+                            <i class="fas fa-palette"></i> Основной вкус
+                        </div>
+                        <div class="detail-value">
+                            {% if drink.base_flavor == "strawberry" %}🍓 Клубничный{% endif %}
+                            {% if drink.base_flavor == "lemon" %}🍋 Лимонный{% endif %}
+                            {% if drink.base_flavor == "mango" %}🥭 Манговый{% endif %}
+                            {% if drink.base_flavor == "grape" %}🍇 Виноградный{% endif %}
+                            {% if drink.base_flavor == "melon" %}🍈 Дынный{% endif %}
+                            {% if drink.base_flavor == "blueberry" %}🫐 Черничный{% endif %}
+                            {% if drink.base_flavor == "vanilla" %}🌼 Ванильный{% endif %}
+                            {% if drink.base_flavor == "chocolate" %}🍫 Шоколадный{% endif %}
+                            {% if drink.base_flavor == "coconut" %}🥥 Кокосовый{% endif %}
+                        </div>
+                    </div>
+                    
+                    {% if drink.secondary_flavor and drink.secondary_flavor != "none" %}
+                    <div class="detail-item">
+                        <div class="detail-label">
+                            <i class="fas fa-palette"></i> Дополнительный вкус
+                        </div>
+                        <div class="detail-value">
+                            {% if drink.secondary_flavor == "vanilla" %}🌼 Ванильный{% endif %}
+                            {% if drink.secondary_flavor == "chocolate" %}🍫 Шоколадный{% endif %}
+                            {% if drink.secondary_flavor == "coconut" %}🥥 Кокосовый{% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="detail-item">
+                        <div class="detail-label">
+                            <i class="fas fa-candy-cane"></i> Уровень сладости
+                        </div>
+                        <div class="detail-value">
+                            {{ drink.sweetness }}/10
+                            <div style="height: 8px; background: #f0f0f0; border-radius: 4px; margin-top: 8px; overflow: hidden;">
+                                <div style="width: {{ drink.sweetness|add:'0' }}0%; height: 100%; background: linear-gradient(90deg, #f093fb, #f5576c); border-radius: 4px;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="detail-item">
+                        <div class="detail-label">
+                            <i class="fas fa-snowflake"></i> Уровень льда
+                        </div>
+                        <div class="detail-value">
+                            {{ drink.ice_level }}/10
+                            <div style="height: 8px; background: #f0f0f0; border-radius: 4px; margin-top: 8px; overflow: hidden;">
+                                <div style="width: {{ drink.ice_level|add:'0' }}0%; height: 100%; background: linear-gradient(90deg, #4facfe, #00f2fe); border-radius: 4px;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {% if drink.topping and drink.topping != "none" %}
+                    <div class="detail-item">
+                        <div class="detail-label">
+                            <i class="fas fa-stroopwafel"></i> Топпинг
+                        </div>
+                        <div class="detail-value">
+                            {% if drink.topping == "whipped_cream" %}🍦 Взбитые сливки{% endif %}
+                            {% if drink.topping == "chocolate_chips" %}🍫 Шоколадная крошка{% endif %}
+                            {% if drink.topping == "sprinkles" %}🌈 Конфетти{% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="detail-item">
+                        <div class="detail-label">
+                            <i class="fas fa-mug-hot"></i> Цвет стаканчика
+                        </div>
+                        <div class="detail-value">
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <div style="width: 24px; height: 24px; background: {{ drink.cup_color }}; border-radius: 6px; border: 2px solid rgba(0,0,0,0.1);"></div>
+                                <span>{{ drink.cup_color|upper }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="detail-item">
+                        <div class="detail-label">
+                            <i class="fas fa-tint"></i> Основной цвет
+                        </div>
+                        <div class="detail-value">
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <div style="width: 24px; height: 24px; background: {{ drink.base_color }}; border-radius: 6px; border: 2px solid rgba(0,0,0,0.1);"></div>
+                                <span>{{ drink.base_color|upper }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {% if drink.secondary_color %}
+                    <div class="detail-item">
+                        <div class="detail-label">
+                            <i class="fas fa-tint"></i> Дополнительный цвет
+                        </div>
+                        <div class="detail-value">
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <div style="width: 24px; height: 24px; background: {{ drink.secondary_color }}; border-radius: 6px; border: 2px solid rgba(0,0,0,0.1);"></div>
+                                <span>{{ drink.secondary_color|upper }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="detail-item">
+                        <div class="detail-label">
+                            <i class="fas fa-straw"></i> Цвет соломинки
+                        </div>
+                        <div class="detail-value">
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <div style="width: 24px; height: 24px; 
+                                    {% if drink.type == 'slush' %}
+                                    background: #00CCFF;
+                                    {% elif drink.type == 'smoothie' %}
+                                    background: #4ECDC4;
+                                    {% elif drink.type == 'tea' %}
+                                    background: #FFD166;
+                                    {% elif drink.type == 'coffee' %}
+                                    background: #8B4513;
+                                    {% else %}
+                                    background: #00CCFF;
+                                    {% endif %}
+                                    border-radius: 6px; border: 2px solid rgba(0,0,0,0.1);"></div>
+                                <span>
+                                    {% if drink.type == 'slush' %}#00CCFF (Слэш){% endif %}
+                                    {% if drink.type == 'smoothie' %}#4ECDC4 (Смузи){% endif %}
+                                    {% if drink.type == 'tea' %}#FFD166 (Чай){% endif %}
+                                    {% if drink.type == 'coffee' %}#8B4513 (Кофе){% endif %}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="share-actions">
+                <div class="action-buttons">
+                    <button onclick="window.location.href='{% url 'game:customizer' %}'" class="btn-main-action btn-create">
+                        <i class="fas fa-plus-circle"></i> Создать свой напиток
+                    </button>
+                </div>
+                
+                <div class="social-share-title">
+                    <i class="fas fa-share-alt"></i> Поделиться в соцсетях
+                </div>
+                
+                <div class="social-share-grid">
+                    <button class="social-btn facebook" onclick="shareToFacebook()">
+                        <i class="fab fa-facebook-f"></i> Facebook
+                    </button>
+                    
+                    <button class="social-btn twitter" onclick="shareToTwitter()">
+                        <i class="fab fa-twitter"></i> Twitter
+                    </button>
+                    
+                    <button class="social-btn vk" onclick="shareToVK()">
+                        <i class="fab fa-vk"></i> ВКонтакте
+                    </button>
+                    
+                    <button class="social-btn copy-link" onclick="copyLink()">
+                        <i class="fas fa-link"></i> Копировать ссылку
+                    </button>
+                </div>
+                
+                <!-- QR код для мобильных -->
+                <div class="qr-code">
+                    <p style="margin-bottom: 10px; color: #666; font-size: 0.9rem;">
+                        <i class="fas fa-qrcode"></i> Отсканируйте QR-код для быстрого доступа
+                    </p>
+                    <canvas id="qrcode"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Watermark -->
+    <div class="watermark">
+        Создано в Slush Maker
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/qrious@4.0.2/dist/qrious.min.js"></script>
+    <script>
+        // Функции для шеринга
+        function shareToFacebook() {
+            window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(window.location.href), '_blank', 'width=600,height=400');
+        }
+        
+        function shareToTwitter() {
+            const drinkName = "{{ drink.drink_name }}";
+            const drinkType = "{% if drink.type == 'slush' %}Слэш{% elif drink.type == 'smoothie' %}Смузи{% elif drink.type == 'tea' %}Чай{% elif drink.type == 'coffee' %}Кофе{% endif %}";
+            const drinkFlavor = "{% if drink.base_flavor == 'strawberry' %}Клубничный{% elif drink.base_flavor == 'lemon' %}Лимонный{% elif drink.base_flavor == 'mango' %}Манговый{% elif drink.base_flavor == 'grape' %}Виноградный{% elif drink.base_flavor == 'melon' %}Дынный{% elif drink.base_flavor == 'vanilla' %}Ванильный{% elif drink.base_flavor == 'chocolate' %}Шоколадный{% elif drink.base_flavor == 'coconut' %}Кокосовый{% endif %}";
+            const text = encodeURIComponent(`Посмотрите мой уникальный напиток "${drinkName}" созданный в Slush Maker! 🥤\nТип: ${drinkType}\nВкус: ${drinkFlavor}`);
+            window.open('https://twitter.com/intent/tweet?text=' + text + '&url=' + encodeURIComponent(window.location.href) + '&hashtags=SlushMaker,Напиток', '_blank', 'width=600,height=400');
+        }
+        
+        function shareToVK() {
+            const drinkName = "{{ drink.drink_name }}";
+            const drinkType = "{% if drink.type == 'slush' %}Слэш{% elif drink.type == 'smoothie' %}Смузи{% elif drink.type == 'tea' %}Чай{% elif drink.type == 'coffee' %}Кофе{% endif %}";
+            const drinkFlavor = "{% if drink.base_flavor == 'strawberry' %}Клубничный{% elif drink.base_flavor == 'lemon' %}Лимонный{% elif drink.base_flavor == 'mango' %}Манговый{% elif drink.base_flavor == 'grape' %}Виноградный{% elif drink.base_flavor == 'melon' %}Дынный{% elif drink.base_flavor == 'vanilla' %}Ванильный{% elif drink.base_flavor == 'chocolate' %}Шоколадный{% elif drink.base_flavor == 'coconut' %}Кокосовый{% endif %}";
+            const description = `Тип: ${drinkType}\nВкус: ${drinkFlavor}\nСладость: {{ drink.sweetness }}/10\nСоздано в Slush Maker!`;
+            window.open('https://vk.com/share.php?url=' + encodeURIComponent(window.location.href) + '&title=' + encodeURIComponent(drinkName) + '&description=' + encodeURIComponent(description), '_blank', 'width=600,height=400');
+        }
+        
+        function copyLink() {
+            navigator.clipboard.writeText(window.location.href)
+                .then(() => {
+                    const btn = document.querySelector('.social-btn.copy-link');
+                    const originalHTML = btn.innerHTML;
+                    btn.innerHTML = '<i class="fas fa-check"></i> Скопировано!';
+                    btn.style.background = 'linear-gradient(135deg, #43e97b, #38f9d7)';
+                    
+                    setTimeout(() => {
+                        btn.innerHTML = originalHTML;
+                        btn.style.background = '';
+                    }, 2000);
+                })
+                .catch(err => {
+                    alert('Ошибка копирования. Попробуйте вручную скопировать ссылку из адресной строки.');
+                });
+        }
+        
+        // Генерация QR кода
+        document.addEventListener('DOMContentLoaded', function() {
+            const qr = new QRious({
+                element: document.getElementById('qrcode'),
+                value: window.location.href,
+                size: 150,
+                background: 'white',
+                foreground: '#667eea',
+                level: 'H'
+            });
+            
+            // Анимация появления элементов
+            document.querySelectorAll('.detail-item').forEach((item, index) => {
+                item.style.opacity = '0';
+                item.style.transform = 'translateY(20px)';
+                
+                setTimeout(() => {
+                    item.style.transition = 'all 0.5s ease';
+                    item.style.opacity = '1';
+                    item.style.transform = 'translateY(0)';
+                }, 100 * index);
+            });
+            
+            // Интерактивность для стаканчика
+            const cup = document.querySelector('.cup');
+            if (cup) {
+                cup.addEventListener('mouseenter', function() {
+                    this.style.transform = 'scale(1.05)';
+                });
+                
+                cup.addEventListener('mouseleave', function() {
+                    this.style.transform = 'scale(1)';
+                });
+            }
+        });
+    </script>
+</body>
+</html>

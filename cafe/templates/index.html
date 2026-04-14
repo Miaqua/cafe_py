@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}LUMI CAFE - Digital Pixel Cafe{% endblock %}
+
+{% block content %}
+<section class="lumi-hero">
+  <div class="lumi-hero__inner">
+    <div class="lumi-hero__content">
+      <h1 class="lumi-title">LUMI <span>CAFE</span></h1>
+      <p class="lumi-tagline">A digital cafe made of cute pixels and sweet dreams</p>
+    </div>
+
+    <div class="lumi-hero__art">
+      <!-- IMPORTANT: this file is now PNG with transparent background -->
+      <img src="{% static 'images/hero-image.png' %}" alt="Lumi Cafe building" loading="eager">
+    </div>
+  </div>
+</section>
+
+<div class="lumi-drip" aria-hidden="true"></div>
+
+<section class="lumi-categories">
+  <div class="lumi-categories__inner">
+    <div class="lumi-categories__grid">
+      <a href="{% url 'menu_category' 'drinks' %}" class="lumi-card">
+        <img src="{% static 'images/drinks.png' %}" alt="Drinks" class="lumi-card__icon">
+        <div class="lumi-card__title">DRINKS</div>
+        <div class="lumi-card__text">Sweet, colorful drinks made to brighten your day</div>
+        <span class="lumi-pill">more</span>
+      </a>
+
+      <a href="{% url 'menu_category' 'cupcakes' %}" class="lumi-card">
+        <img src="{% static 'images/cupcakes.png' %}" alt="Cupcakes" class="lumi-card__icon">
+        <div class="lumi-card__title">CUPCAKES</div>
+        <div class="lumi-card__text">Soft cupcakes topped with fluffy cream and sweet decorations</div>
+        <span class="lumi-pill">more</span>
+      </a>
+
+      <a href="{% url 'menu_category' 'donuts' %}" class="lumi-card">
+        <img src="{% static 'images/donuts.png' %}" alt="Donuts" class="lumi-card__icon">
+        <div class="lumi-card__title">DONUTS</div>
+        <div class="lumi-card__text">Cute donuts with colorful glazes and sweet flavors</div>
+        <span class="lumi-pill">more</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="lumi-customize">
+  <div class="lumi-customize__inner">
+    <h2 class="lumi-section-title">CUSTOMIZE YOUR OWN DRINK</h2>
+
+    <a class="lumi-frame" href="{% url 'game:customizer' %}" aria-label="Open drink creator game">
+      <img src="{% static 'images/drinks.png' %}" alt="Drink creator" class="lumi-frame__img" loading="lazy">
+    </a>
+  </div>
+</section>
+{% endblock %}

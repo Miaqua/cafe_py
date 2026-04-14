@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}LUMI CAFE - Menu{% endblock %}
+
+{% block content %}
+<section class="menu-categories">
+  <h2 class="pixel-title">OUR MENU</h2>
+  <p class="pixel-text">Choose your category</p>
+
+  <div class="categories-grid">
+    {% for category in categories %}
+      <a href="{% url 'menu_category' category.slug %}" class="category-card">
+        <div class="pixel-icon" aria-hidden="true">
+          {% if category.slug == 'drinks' %}
+            <img class="menu-cat-icon" src="{% static 'images/drinks.png' %}" alt="">
+          {% elif category.slug == 'cupcakes' %}
+            <img class="menu-cat-icon" src="{% static 'images/cupcakes.png' %}" alt="">
+          {% elif category.slug == 'donuts' %}
+            <img class="menu-cat-icon" src="{% static 'images/donuts.png' %}" alt="">
+          {% else %}
+            {{ category.icon|default:"🍽️" }}
+          {% endif %}
+        </div>
+
+        <h3>{{ category.name|upper }}</h3>
+        <p>View all {{ category.name }}</p>
+      </a>
+    {% empty %}
+      <p class="pixel-text">No categories available.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,55 @@
+@keyframes pixelGlow {
+    0% { box-shadow: 0 0 5px var(--secondary); }
+    50% { box-shadow: 0 0 20px var(--secondary); }
+    100% { box-shadow: 0 0 5px var(--secondary); }
+}
+
+.pixel-border {
+    border: var(--pixel-border);
+    position: relative;
+}
+
+.pixel-border::before {
+    content: '';
+    position: absolute;
+    top: -4px;
+    left: -4px;
+    right: -4px;
+    bottom: -4px;
+    border: 2px solid var(--light-pink);
+    pointer-events: none;
+}
+
+.pixel-bg {
+
+    background-size: 20px 20px;
+}
+
+@keyframes pixelMove {
+    0% { background-position: 0 0; }
+    100% { background-position: 20px 20px; }
+}
+
+@keyframes pixel-flicker {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.8; }
+}
+
+.hero-section {
+    animation: pixelMove 20s linear infinite;
+}
+
+.pixel-shadow {
+    box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.2);
+}
+
+.category-card:hover .pixel-icon {
+    animation: bounce 0.5s ease;
+}
+
+@keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+
+    

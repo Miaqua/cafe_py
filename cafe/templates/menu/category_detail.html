@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}LUMI CAFE - {{ category.name }}{% endblock %}
+
+{% block content %}
+<section class="lumi-page">
+  <div class="lumi-page__head">
+    <h2 class="pixel-title">{{ category.name|upper }}</h2>
+  </div>
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&display=swap" rel="stylesheet">
+
+
+
+  <div class="lumi-board">
+    <div class="lumi-cloud-layer" aria-hidden="true"></div>
+
+    <div class="lumi-items-grid">
+      {% for product in products %}
+        <a href="{% url 'item_detail' product.id %}" class="lumi-item-card" aria-label="Open {{ product.name }}">
+          <div class="lumi-item-card__frame">
+            {% if product.real_image %}
+              <img src="{{ product.real_image.url }}" alt="{{ product.name }}" class="lumi-item-card__img" loading="lazy">
+            {% else %}
+              <div class="lumi-item-card__placeholder">🖼️</div>
+            {% endif %} 
+          </div>
+
+          <div class="lumi-item-card__nameplate">
+            <span class="lumi-item-card__name-text">
+              {{ product.name }}
+            </span>
+</div>
+        </a>
+      {% empty %}
+        <p class="pixel-text">No products in this category yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

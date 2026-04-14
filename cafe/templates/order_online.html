@@ -1,0 +1,347 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}LUMI CAFE - Order Online{% endblock %}
+
+{% block content %}
+<div class="order-container">
+    <h1 class="pixel-title">ORDER ONLINE</h1>
+    
+    <div class="order-grid">
+        <div class="cart-section pixel-border">
+            <h2 class="section-title">YOUR ORDER</h2>
+            
+            {% if cart_items %}
+            <div class="cart-items">
+                {% for item in cart_items %}
+                <div class="cart-item pixel-border">
+                    <div class="cart-item-info">
+                        <h3>{{ item.product.name }}</h3>
+                        <p class="item-category">{{ item.product.category.name }}</p>
+                        {% if item.customization %}
+                        <p class="customization">Custom: {{ item.customization }}</p>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="cart-item-controls">
+                        <form method="POST" action="{% url 'update_cart' item.product.id %}" class="quantity-form">
+                            {% csrf_token %}
+                            <button type="button" class="quantity-btn minus">-</button>
+                            <input type="number" name="quantity" value="{{ item.quantity }}" min="1" class="quantity-input">
+                            <button type="button" class="quantity-btn plus">+</button>
+                        </form>
+                        
+                        <p class="item-price">${{ item.item_total }}</p>
+                        
+                        <a href="{% url 'remove_from_cart' item.product.id %}" class="remove-btn">
+                            🗑️
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <div class="cart-total pixel-border">
+                <p>TOTAL: <span class="total-amount">${{ cart_total }}</span></p>
+            </div>
+            
+            {% else %}
+            <div class="empty-cart">
+                <a href="{% url 'menu_categories' %}" class="pixel-button">Browse Menu</a>
+            </div>
+            {% endif %}
+        </div>
+        
+        <div class="order-form-section pixel-border">
+            <h2 class="section-title">CHECKOUT</h2>
+            
+            <form method="POST" action="{% url 'submit_order' %}" class="order-form">
+                {% csrf_token %}
+                
+                <div class="form-group">
+                    <label for="customer_name">Name *</label>
+                    <input type="text" id="customer_name" name="customer_name" required class="pixel-input">
+                </div>
+                
+                <div class="form-group">
+                    <label for="customer_email">Email *</label>
+                    <input type="email" id="customer_email" name="customer_email" required class="pixel-input">
+                </div>
+                
+                <div class="form-group">
+                    <label for="customer_phone">Phone *</label>
+                    <input type="tel" id="customer_phone" name="customer_phone" required class="pixel-input">
+                </div>
+                
+                <div class="form-group">
+                    <label for="pickup_location">Pickup Location *</label>
+                    <select id="pickup_location" name="pickup_location" required class="pixel-input">
+                        <option value="">Select location</option>
+                        <option value="Pixel Plaza">Pixel Plaza - 8-bit Street</option>
+                        <option value="Retro District">Retro District - Old Town</option>
+                        <option value="Arcade Street">Arcade Street - Game Center</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="pickup_time">Pickup Time *</label>
+                    <input type="datetime-local" id="pickup_time" name="pickup_time" 
+                           min="{{ min_pickup_time|date:'Y-m-d\TH:i' }}" required class="pixel-input">
+                </div>
+                
+                <div class="form-group">
+                    <label for="special_instructions">Special Instructions</label>
+                    <textarea id="special_instructions" name="special_instructions" 
+                              rows="3" class="pixel-input" placeholder="Any special requests..."></textarea>
+                </div>
+                
+                {% if cart_items %}
+                <button type="submit" class="pixel-button checkout-btn">
+                    🛒 PLACE ORDER - ${{ cart_total }}
+                </button>
+                {% else %}
+                <button type="button" disabled class="pixel-button checkout-btn disabled">
+                    🛒 ADD ITEMS FIRST
+                </button>
+                {% endif %}
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+.order-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.order-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    margin-top: 30px;
+}
+
+@media (max-width: 768px) {
+    .order-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.cart-section, .order-form-section {
+    padding: 30px;
+    background: white;
+}
+
+.cart-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px;
+    margin-bottom: 15px;
+    background: var(--beige);
+}
+
+.cart-item-info h3 {
+    margin: 0 0 5px 0;
+    font-family: 'VT323', monospace;
+    font-size: 1.4em;
+}
+
+.item-category {
+    color: var(--secondary);
+    font-size: 0.9em;
+    margin: 0;
+}
+
+.customization {
+    color: var(--primary);
+    font-size: 0.9em;
+    margin: 5px 0 0 0;
+    font-style: italic;
+}
+
+.cart-item-controls {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.quantity-form {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.quantity-btn {
+    width: 30px;
+    height: 30px;
+    background: var(--light-pink);
+    border: 2px solid #000;
+    cursor: pointer;
+    font-family: 'VT323', monospace;
+    font-size: 1.2em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.quantity-btn:hover {
+    background: var(--soft-pink);
+}
+
+.quantity-input {
+    width: 50px;
+    height: 30px;
+    text-align: center;
+    border: 2px solid #000;
+    font-family: 'VT323', monospace;
+    font-size: 1.2em;
+}
+
+.item-price {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.9em;
+    color: var(--dark-red);
+    min-width: 70px;
+    text-align: right;
+}
+
+.remove-btn {
+    text-decoration: none;
+    color: var(--dark-red);
+    font-size: 1.2em;
+    padding: 5px;
+    transition: transform 0.2s;
+}
+
+.remove-btn:hover {
+    transform: scale(1.2);
+}
+
+.cart-total {
+    margin-top: 20px;
+    padding: 20px;
+    text-align: right;
+    background: var(--light-pink);
+}
+
+.total-amount {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 1.5em;
+    color: var(--dark-red);
+}
+
+.empty-cart {
+    text-align: center;
+    padding: 40px;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-family: 'VT323', monospace;
+    font-size: 1.3em;
+    color: #000;
+}
+
+.pixel-input {
+    width: 100%;
+    padding: 12px;
+    border: 3px solid #000;
+    font-family: 'VT323', monospace;
+    font-size: 1.2em;
+    background: white;
+    box-sizing: border-box;
+}
+
+.pixel-input:focus {
+    outline: none;
+    box-shadow: 4px 4px 0 #000;
+}
+
+select.pixel-input {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23000' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 12px;
+    padding-right: 40px;
+}
+
+.checkout-btn {
+    width: 100%;
+    padding: 20px;
+    font-size: 1.5em;
+    margin-top: 20px;
+    background: linear-gradient(45deg, var(--primary), var(--dark-red));
+    color: white;
+    border: 4px solid #000;
+    cursor: pointer;
+    font-family: 'Press Start 2P', cursive;
+    transition: all 0.3s ease;
+    text-shadow: 2px 2px 0 #000;
+}
+
+.checkout-btn:hover:not(.disabled) {
+    transform: translateY(-3px);
+    box-shadow: 8px 8px 0 #000;
+    background: linear-gradient(45deg, var(--dark-red), var(--primary));
+}
+
+.checkout-btn.disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.quantity-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const form = this.closest('.quantity-form');
+            const input = form.querySelector('.quantity-input');
+            let value = parseInt(input.value);
+            
+            if (this.classList.contains('minus')) {
+                if (value > 1) {
+                    input.value = value - 1;
+                }
+            } else if (this.classList.contains('plus')) {
+                input.value = value + 1;
+            }
+            
+            form.submit();
+        });
+    });
+    
+    const pickupTimeInput = document.getElementById('pickup_time');
+    if (pickupTimeInput) {
+        const now = new Date();
+        now.setMinutes(now.getMinutes() + 30);
+        
+        const roundedMinutes = Math.ceil(now.getMinutes() / 15) * 15;
+        now.setMinutes(roundedMinutes);
+        
+        const formatted = now.toISOString().slice(0, 16);
+        pickupTimeInput.min = formatted;
+        
+        now.setHours(now.getHours() + 1);
+        const defaultFormatted = now.toISOString().slice(0, 16);
+        pickupTimeInput.value = defaultFormatted;
+    }
+    
+    const phoneInput = document.getElementById('customer_phone');
+    if (phoneInput) {
+        phoneInput.addEventListener('input', function(e) {
+            this.value = this.value.replace(/[^\d\s\-\+\(\)]/g, '');
+        });
+    }
+});
+</script>
+{% endblock %}

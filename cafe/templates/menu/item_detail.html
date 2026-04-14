@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}LUMI CAFE - {{ product.name }}{% endblock %}
+
+{% block content %}
+<section class="lumi-detail">
+  <div class="lumi-detail__panel">
+    <div class="lumi-detail__imgframe">
+      {% if product.real_image %}
+        <img src="{{ product.real_image.url }}" alt="{{ product.name }}" class="lumi-detail__img">
+      {% else %}
+        <div class="lumi-item-card__placeholder">🖼️ IMAGE NOT AVAILABLE</div>
+      {% endif %}
+    </div>
+
+    <div class="lumi-detail__info">
+      <h2 class="lumi-detail__title">{{ product.name|upper }}</h2>
+      <div class="lumi-detail__meta">Category: <strong>{{ product.category.name }}</strong></div>
+
+      {% if product.description %}
+        <p class="lumi-detail__desc">{{ product.description }}</p>
+      {% endif %}
+
+    </div>
+  </div>
+
+  {% if related_products %}
+    <div class="lumi-related">
+      <div class="lumi-related__title">You might also like</div>
+
+      <div class="lumi-board lumi-board--tight">
+        <div class="lumi-related__grid">
+          {% for related in related_products %}
+            <a href="{% url 'item_detail' related.id %}" class="lumi-related-card">
+              <div class="lumi-related-card__frame">
+                {% if related.real_image %}
+                  <img src="{{ related.real_image.url }}" alt="{{ related.name }}" class="lumi-related-card__img" loading="lazy">
+                {% endif %}
+              </div>
+
+              <div class="lumi-related-card__meta">
+                <div class="lumi-related-card__name">{{ related.name }}</div>
+              </div>
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  {% endif %}
+</section>
+
+<script>
+function showCustomization() {
+  const customization = prompt('Enter customization for this item:', '');
+  if (customization !== null) {
+    const form = document.querySelector('.add-to-cart-form');
+    const input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = 'customization';
+    input.value = customization;
+    form.appendChild(input);
+    form.submit();
+  }
+}
+</script>
+{% endblock %}
